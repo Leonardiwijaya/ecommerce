@@ -1,0 +1,29 @@
+import express from 'express';
+import categoryRoutes from './routes/category.routes.js';
+import productRoutes from './routes/product.routes.js';
+import { logger } from './middlewares/logger.middleware.js';
+import { errorHandler } from './middlewares/error.middleware.js';
+import prisma from './config/prisma.js';
+
+const products = await prisma.product.findMany();
+
+console.log(products); 
+
+const app = express();
+
+app.use(express.json());
+app.use(logger);
+
+app.get('/', (req, res) => {
+    res.send('E-Commerce API');
+});
+
+app.use('/products', productRoutes);
+app.use('/categories', categoryRoutes)
+app.use(errorHandler);
+
+
+app.listen(3000, () => {
+    console.log('Server running on port 3000');
+});
+
