@@ -13,8 +13,8 @@ model Category {
 
   products  Product[]
 
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
 
   @@map("categories")
 }
@@ -25,11 +25,11 @@ model Product {
   price      Int
   stock      Int
 
-  categoryId String? @map("category_id")
-  category   Category? @relation(fields: [categoryId], references: [id])
+  category_id String? @map("category_id")
+  category   Category? @relation(fields: [category_id], references: [id])
 
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  created_at  DateTime @default(now()) @map("created_at")
+  updated_at  DateTime @updatedAt @map("updated_at")
 
   @@map("products")
 }
