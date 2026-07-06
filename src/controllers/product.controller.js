@@ -2,7 +2,27 @@ import * as productService from '../services/product.service.js';
 
 export const getProducts = async (req, res, next) => {
     try {
-        const products = await productService.findAll();
+        const {
+            page = 1,
+            limit = 10,
+            search,
+            category_id,
+            min_price,
+            max_price,
+            sort,
+            order,
+        } = req.query;
+
+        const products = await productService.findAll({
+            page: Number(page),
+            limit: Number(limit),
+            search,
+            category_id: category_id,
+            min_price: min_price ? Number(min_price) : undefined,
+            max_price: max_price ? Number(max_price) : undefined,
+            sort,
+            order,
+        });
 
         res.json(products);
     } catch (err) {
@@ -17,12 +37,6 @@ export const getProductById = async (req, res, next) => {
 
         const product = await productService.findById(id);
 
-        if (!product) {
-            return res.status(404).json({
-                message: 'Product not found'
-            });
-        }
-
         res.json(product);
 
     } catch (err) {
@@ -30,13 +44,24 @@ export const getProductById = async (req, res, next) => {
     }
 };
 
-export const createProduct = async (req, res) => {
+export const createProduct = async (req, res, next) => {
 
-    const { name, price, stock } = req.body;
+    try {
+        const { name, price, stock, category_id } = req.body;
 
-    const product = await productService.create({name, price, stock})
+        const product = await productService.create({name, price, stock, category_id})
 
-    res.status(201).json(product);
+        if (!product) {
+            return res.status(404).json({
+                message: 'Product not found'
+            });
+        }
+
+        res.status(201).json(product);
+        
+    } catch (err) {
+        next(err)
+    }
 };
 
 export const updateProduct = async (req, res, next) => {

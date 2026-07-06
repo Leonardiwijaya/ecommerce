@@ -1,7 +1,40 @@
 import * as productRepository from '../repositories/product.repository.js';
+import * as categoryRepository from '../repositories/category.repository.js'
 
-export const findAll = () => {
-    return productRepository.findAll();
+export const findAll = async ({
+        page, 
+        limit, 
+        search,
+        category_id,
+        min_price,
+        max_price,
+        sort,
+        order,
+    }) => {
+    const { products, total } = await productRepository.findAll({
+        page, 
+        limit, 
+        search,
+        category_id,
+        min_price,
+        max_price,
+        sort,
+        order,
+    });
+
+    const lastPage = Math.ceil(total / limit);
+
+    return {
+        data: products,
+        meta: {
+            page,
+            limit,
+            total,
+            last_page: lastPage,
+            has_next_page: page < lastPage,
+            has_prev_page: page > 1,
+        },
+    };
 };
 
 export const findById = (id) => {
@@ -9,7 +42,13 @@ export const findById = (id) => {
     return productRepository.findById(id);
 };
 
-export const create = (data) => {
+export const create = async (data) => {
+    const category = await categoryRepository.findById((data.category_id));
+
+    if (!category) {
+        return null
+    }
+
     return productRepository.create(data);
 };
 
