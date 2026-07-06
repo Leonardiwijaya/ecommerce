@@ -1,6 +1,6 @@
 export const validateCreateProduct = (req, res, next) => {
 
-    const { name, price, stock } = req.body;
+    const { name, price, stock, category_id} = req.body;
 
     if (!name) {
         return res.status(400).json({
@@ -35,6 +35,12 @@ export const validateCreateProduct = (req, res, next) => {
     if (stock < 0) {
         return res.status(400).json({
             message: 'Stock cannot be negative'
+        });
+    }
+
+    if (!category_id) {
+        return res.status(400).json({
+            message: "Category is required"
         });
     }
 
