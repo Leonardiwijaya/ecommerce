@@ -98,7 +98,7 @@ export const create = ({name, price, stock, category_id}) => {
             name,
             price,
             stock,
-            categoryId: category_id,
+            category_id,
         }
     });
 };

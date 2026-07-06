@@ -1,5 +1,6 @@
 import * as productRepository from '../repositories/product.repository.js';
-import * as categoryRepository from '../repositories/category.repository.js'
+import * as categoryRepository from '../repositories/category.repository.js';
+import NotFoundError from '../errors/NotFoundError.js';
 
 export const findAll = async ({
         page, 
@@ -37,16 +38,21 @@ export const findAll = async ({
     };
 };
 
-export const findById = (id) => {
+export const findById = async (id) => {
+    const product = await productRepository.findById(id);
 
-    return productRepository.findById(id);
+    if (!product) {
+        throw new NotFoundError('Product not found');
+    }
+
+    return product;
 };
 
 export const create = async (data) => {
-    const category = await categoryRepository.findById((data.category_id));
+    const category = await categoryRepository.findById(data.category_id);
 
     if (!category) {
-        return null
+        throw new NotFoundError('Category not found');
     }
 
     return productRepository.create(data);
@@ -57,7 +63,7 @@ export const update = async (id, data) => {
     const product = await productRepository.findById(id);
 
     if (!product) {
-        return null;
+        throw new NotFoundError('Product not found');
     }
 
     return productRepository.update(id, data);
@@ -68,8 +74,8 @@ export const remove = async (id) => {
     const product = await productRepository.findById(id);
 
     if (!product) {
-        return null;
+        throw new NotFoundError('Product not found');
     }
 
-    return await productRepository.remove(id);
+    return productRepository.remove(id);
 };

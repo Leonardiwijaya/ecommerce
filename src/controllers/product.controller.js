@@ -51,12 +51,6 @@ export const createProduct = async (req, res, next) => {
 
         const product = await productService.create({name, price, stock, category_id})
 
-        if (!product) {
-            return res.status(404).json({
-                message: 'Product not found'
-            });
-        }
-
         res.status(201).json(product);
         
     } catch (err) {
@@ -71,12 +65,6 @@ export const updateProduct = async (req, res, next) => {
 
         const product = await productService.update(id, req.body);
 
-        if (!product) {
-            return res.status(404).json({
-                message: 'Product not found'
-            });
-        }
-
         res.json(product);
 
     } catch (err) {
@@ -89,13 +77,7 @@ export const deleteProduct = async (req, res, next) => {
 
         const { id } = req.params;
 
-        const deleted = await productService.remove(id);
-
-        if (!deleted) {
-            return res.status(404).json({
-                message: 'Product not found'
-            });
-        }
+        await productService.remove(id);
 
         res.sendStatus(204);
 
