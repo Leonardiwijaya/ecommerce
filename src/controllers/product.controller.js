@@ -1,87 +1,66 @@
 import * as productService from '../services/product.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
 
-export const getProducts = async (req, res, next) => {
-    try {
-        const {
-            page = 1,
-            limit = 10,
-            search,
-            category_id,
-            min_price,
-            max_price,
-            sort,
-            order,
-        } = req.query;
+export const getProducts = asyncHandler(async (req, res) => {
+    const {
+        page = 1,
+        limit = 10,
+        search,
+        category_id,
+        min_price,
+        max_price,
+        sort,
+        order,
+    } = req.query;
 
-        const products = await productService.findAll({
-            page: Number(page),
-            limit: Number(limit),
-            search,
-            category_id: category_id,
-            min_price: min_price ? Number(min_price) : undefined,
-            max_price: max_price ? Number(max_price) : undefined,
-            sort,
-            order,
-        });
+    const products = await productService.findAll({
+        page: Number(page),
+        limit: Number(limit),
+        search,
+        category_id,
+        min_price: min_price ? Number(min_price) : undefined,
+        max_price: max_price ? Number(max_price) : undefined,
+        sort,
+        order,
+    });
 
-        res.json(products);
-    } catch (err) {
-        next(err);
-    }
-};
+    res.json(products);
+});
 
-export const getProductById = async (req, res, next) => {
+export const getProductById = asyncHandler(async (req, res) => {
+    
+    const product = await productService.findById(req.params.id);
 
-    try {
-        const id = req.params.id;
+    res.json(product);
+});
 
-        const product = await productService.findById(id);
+export const createProduct = asyncHandler(async (req, res) => {
 
-        res.json(product);
+    const { name, price, stock, category_id } = req.body;
 
-    } catch (err) {
-        next(err)
-    }
-};
+    const product = await productService.create({
+        name, 
+        price, 
+        stock, 
+        category_id
+    })
 
-export const createProduct = async (req, res, next) => {
+    res.status(201).json(product);
+});
 
-    try {
-        const { name, price, stock, category_id } = req.body;
+export const updateProduct = asyncHandler(async (req, res) => {
+    
+    const { id } = req.params;
 
-        const product = await productService.create({name, price, stock, category_id})
+    const product = await productService.update(id, req.body);
 
-        res.status(201).json(product);
-        
-    } catch (err) {
-        next(err)
-    }
-};
+    res.json(product);
+});
 
-export const updateProduct = async (req, res, next) => {
-    try {
+export const deleteProduct = asyncHandler(async (req, res) => {
+    const { id } = req.params;
 
-        const { id } = req.params;
+    await productService.remove(id);
 
-        const product = await productService.update(id, req.body);
-
-        res.json(product);
-
-    } catch (err) {
-        next(err);
-    }
-};
-
-export const deleteProduct = async (req, res, next) => {
-    try {
-
-        const { id } = req.params;
-
-        await productService.remove(id);
-
-        res.sendStatus(204);
-
-    } catch (err) {
-        next(err);
-    }
-};
+    res.sendStatus(204);
+});
