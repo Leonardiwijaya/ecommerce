@@ -11,7 +11,7 @@ export const getProducts = asyncHandler(async (req, res) => {
         max_price,
         sort,
         order,
-    } = req.query;
+    } = req.validated.query;
 
     const products = await productService.findAll({
         page: Number(page),
@@ -29,14 +29,14 @@ export const getProducts = asyncHandler(async (req, res) => {
 
 export const getProductById = asyncHandler(async (req, res) => {
     
-    const product = await productService.findById(req.params.id);
+    const product = await productService.findById(req.validated.params.id);
 
     res.json(product);
 });
 
 export const createProduct = asyncHandler(async (req, res) => {
 
-    const { name, price, stock, category_id } = req.body;
+    const { name, price, stock, category_id } = req.validated.body;
 
     const product = await productService.create({
         name, 
@@ -50,15 +50,15 @@ export const createProduct = asyncHandler(async (req, res) => {
 
 export const updateProduct = asyncHandler(async (req, res) => {
     
-    const { id } = req.params;
+    const { id } = req.validated.params;
 
-    const product = await productService.update(id, req.body);
+    const product = await productService.update(id, req.validated.body);
 
     res.json(product);
 });
 
 export const deleteProduct = asyncHandler(async (req, res) => {
-    const { id } = req.params;
+    const { id } = req.validated.params;
 
     await productService.remove(id);
 

@@ -12,16 +12,9 @@ export const findAll = async ({
 }) => {
     const skip = (page - 1) * limit;
     const where = {};
-    let orderBy = {
-        createdAt: 'asc',
+    const orderBy = {
+        [sort]: order,
     };
-    const allowedSort = [
-        'name',
-        'price',
-        'stock',
-        'created_at',
-    ];
-    const allowedOrder = ['asc', 'desc'];
 
     if (search) {
         where.name = {
@@ -34,21 +27,15 @@ export const findAll = async ({
         where.category_id = category_id;
     }
 
-    if (min_price || max_price) {
+    if (min_price !== undefined || max_price !== undefined) {
         where.price = {};
 
-        if (min_price) {
+        if (min_price !== undefined) {
             where.price.gte = min_price;
         }
 
-        if (max_price) {
+        if (max_price !== undefined) {
             where.price.lte = max_price;
-        }
-    }
-
-    if (allowedSort.includes(sort)) {
-        orderBy = {
-            [sort]: allowedOrder.includes(order) ? order : 'asc'
         }
     }
 
@@ -67,7 +54,9 @@ export const findAll = async ({
             orderBy: orderBy,
             where: where
         }),
-        prisma.product.count(),
+        prisma.product.count({
+            where,
+        }),
     ]);
 
     return {

@@ -7,19 +7,23 @@ import {
     updateProduct,
     deleteProduct,
 } from '../controllers/product.controller.js';
-
-import { validateCreateProduct } from '../middlewares/validateCreateProduct.middleware.js';
-import { validateUpdateProduct } from '../middlewares/validateUpdateProduct.middleware.js';
+import { 
+    createProductSchema,
+    updateProductSchema,
+    productParamSchema,
+    productQuerySchema
+} from '../validators/product.validator.js';
+import validate from '../middlewares/validate.middleware.js';
 
 const router = express.Router();
 
-router.get('/', getProducts);
+router.get('/', validate(productQuerySchema, 'query'), getProducts);
 
-router.get('/:id', getProductById);
+router.get('/:id', validate(productParamSchema, 'params'), getProductById);
 
-router.post('/', validateCreateProduct, createProduct);
+router.post('/', validate(createProductSchema, 'body'), createProduct);
 
-router.put('/:id', validateUpdateProduct, updateProduct);
+router.put('/:id', validate(productParamSchema, 'params'), validate(updateProductSchema, 'body'), updateProduct);
 
 router.delete('/:id', deleteProduct);
 
