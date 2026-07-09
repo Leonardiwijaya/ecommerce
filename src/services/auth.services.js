@@ -1,12 +1,19 @@
 import * as authRepository from '../repositories/auth.repository.js';
 import ConflictError from '../errors/ConflictError.js';
 import UnauthorizedError from '../errors/UnauthorizedError.js';
+import bcrypt from 'bcrypt';
 
 export const login = async ({email, password}) => {
     const user = await authRepository.findByEmail(email);
+    
+    if (!user) {
+        throw new UnauthorizedError('Wrong email or password!');
+    }
 
-    if (!user || user.password !== password) {
-        throw new UnauthorizedError('Wrong email or password!')
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+        throw new UnauthorizedError('Wrong Email or password');
     }
 
     return user;
@@ -23,5 +30,7 @@ export const register = async ({
         throw new ConflictError('Email already exists!')
     }
 
-    return authRepository.create({name, email, password});
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    return authRepository.create({name, email, password: hashedPassword});
 };

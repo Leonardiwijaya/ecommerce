@@ -16,12 +16,12 @@ export const findByEmail = (email) => {
     });
 };
 
-export const create = ({ name, email, password }) => {
+export const create = async ({ name, email, password }) => {
     return prisma.user.create({
         data: {
             name,
             email,
-            password,
+            password
         },
     });
 };
