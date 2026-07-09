@@ -1,6 +1,7 @@
 import express from 'express';
 import categoryRoutes from './routes/category.routes.js';
 import productRoutes from './routes/product.routes.js';
+import authRoutes from './routes/auth.routes.js';
 import { logger } from './middlewares/logger.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import prisma from './config/prisma.js';
@@ -20,6 +21,7 @@ app.get('/', (req, res) => {
 
 app.use('/products', productRoutes);
 app.use('/categories', categoryRoutes)
+app.use('/auth', authRoutes)
 app.use(errorHandler);
 
 
