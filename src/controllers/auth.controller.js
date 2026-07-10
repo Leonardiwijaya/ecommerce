@@ -7,14 +7,9 @@ export const login = asyncHandler(async (req, res) => {
         password
     } = req.validated.body;
 
-    await authService.login({
-        email,
-        password
-    });
+    const result = await authService.login({email, password});
 
-    res.json({
-        "message": "Login successful"
-    });
+    res.json(result);
 })
 
 export const register = asyncHandler(async (req, res) => {

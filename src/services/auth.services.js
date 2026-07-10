@@ -2,6 +2,7 @@ import * as authRepository from '../repositories/auth.repository.js';
 import ConflictError from '../errors/ConflictError.js';
 import UnauthorizedError from '../errors/UnauthorizedError.js';
 import bcrypt from 'bcrypt';
+import { generateToken } from '../utils/jwt.js';
 
 export const login = async ({email, password}) => {
     const user = await authRepository.findByEmail(email);
@@ -16,7 +17,15 @@ export const login = async ({email, password}) => {
         throw new UnauthorizedError('Wrong Email or password');
     }
 
-    return user;
+    const token = generateToken({
+        id: user.id,
+        email: user.email,
+    });
+
+    return {
+        access_token: token,
+        token_type: 'Bearer',
+    };
 };
 
 export const register = async ({

@@ -14,6 +14,7 @@ import {
     productQuerySchema
 } from '../validators/product.validator.js';
 import validate from '../middlewares/validate.middleware.js';
+import { auth } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
@@ -21,10 +22,10 @@ router.get('/', validate(productQuerySchema, 'query'), getProducts);
 
 router.get('/:id', validate(productParamSchema, 'params'), getProductById);
 
-router.post('/', validate(createProductSchema, 'body'), createProduct);
+router.post('/', auth, validate(createProductSchema, 'body'), createProduct);
 
-router.put('/:id', validate(productParamSchema, 'params'), validate(updateProductSchema, 'body'), updateProduct);
+router.put('/:id', auth, validate(productParamSchema, 'params'), validate(updateProductSchema, 'body'), updateProduct);
 
-router.delete('/:id', deleteProduct);
+router.delete('/:id', auth, validate(productParamSchema, 'params'), deleteProduct);
 
 export default router;
