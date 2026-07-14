@@ -29,3 +29,9 @@ export const register = asyncHandler(async (req, res) => {
         "message": "User registered successfully"
     });
 })
+
+export const me = asyncHandler(async (req, res) => {
+    const user = await authService.findProfile(req.user.id);
+
+    res.json(user);
+});

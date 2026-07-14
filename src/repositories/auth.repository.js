@@ -5,6 +5,14 @@ export const findById = (id) => {
         where: {
             id,
         },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            created_at: true,
+            updated_at: true,
+        },
     });
 };
 

@@ -3,6 +3,7 @@ import ConflictError from '../errors/ConflictError.js';
 import UnauthorizedError from '../errors/UnauthorizedError.js';
 import bcrypt from 'bcrypt';
 import { generateToken } from '../utils/jwt.js';
+import NotFoundError from '../errors/NotFoundError.js';
 
 export const login = async ({email, password}) => {
     const user = await authRepository.findByEmail(email);
@@ -20,6 +21,7 @@ export const login = async ({email, password}) => {
     const token = generateToken({
         id: user.id,
         email: user.email,
+        role: user.role,
     });
 
     return {
@@ -43,3 +45,13 @@ export const register = async ({
 
     return authRepository.create({name, email, password: hashedPassword});
 };
+
+export const findProfile = async (id) => {
+    const user = await authRepository.findById(id);
+
+    if (!user) {
+        throw new NotFoundError('User not found');
+    }
+
+    return user;
+}
