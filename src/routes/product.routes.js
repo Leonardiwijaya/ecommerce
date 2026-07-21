@@ -25,8 +25,8 @@ router.get('/:id', validate(productParamSchema, 'params'), getProductById);
 
 router.post('/', auth, authorize('ADMIN'), validate(createProductSchema, 'body'), createProduct);
 
-router.put('/:id', auth, validate(productParamSchema, 'params'), validate(updateProductSchema, 'body'), updateProduct);
+router.put('/:id', auth, authorize('ADMIN'), validate(productParamSchema, 'params'), validate(updateProductSchema, 'body'), updateProduct);
 
-router.delete('/:id', auth, validate(productParamSchema, 'params'), deleteProduct);
+router.delete('/:id', auth, authorize('ADMIN'), validate(productParamSchema, 'params'), deleteProduct);
 
 export default router;

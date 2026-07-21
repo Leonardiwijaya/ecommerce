@@ -1,4 +1,4 @@
-import prisma from "../config/prisma.js"
+import prisma from "../config/prisma.js";
 
 export const create = (token, userId, jti, expiresAt) => {
     return prisma.refreshToken.create({
@@ -28,6 +28,10 @@ export const deleteById = (id) => {
     })
 }
 
-export const deleteByUserId = () => {
-
-}
+export const deleteByUserId = (db, id) => {
+    return db.refreshToken.deleteMany({
+        where: {
+            user_id: id,
+        },
+    });
+};

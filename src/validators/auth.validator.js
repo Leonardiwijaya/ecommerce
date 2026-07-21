@@ -15,3 +15,8 @@ export const registerSchema = z.object({
 export const refreshSchema = z.object({
     refresh_token: z.string(),
 });
+
+export const changePasswordSchema = z.object({
+    current_password: z.string().min(8),
+    new_password: z.string().min(8),
+})

@@ -53,3 +53,15 @@ export const logout = asyncHandler(async (req, res) => {
         "message": "logout successfully"
     });
 });
+
+export const changePassword = asyncHandler(async (req, res) => {
+    const id = req.user.id;
+    const {current_password, new_password} = req.validated.body;
+    
+
+    await authService.changePassword(id, current_password, new_password);
+
+    res.json({
+        "message": "Password changed successfully"
+    });
+});

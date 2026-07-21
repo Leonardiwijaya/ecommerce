@@ -7,6 +7,8 @@ import NotFoundError from '../errors/NotFoundError.js';
 import * as refreshTokenRepository from '../repositories/refresh-token.repository.js';
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'crypto';
+import ValidationError from '../errors/ValidationError.js';
+import prisma from "../config/prisma.js";
 
 export const login = async ({email, password}) => {
     const user = await authRepository.findByEmail(email);
@@ -150,4 +152,35 @@ export const logout = async(token) => {
     }
 
     refreshTokenRepository.deleteById(storedRefreshToken.id);
+}
+
+export const changePassword = async(id, current_password, new_password) => {
+    const user = await authRepository.findByIdWithPassword(id);
+
+    if (!user) {
+        throw new NotFoundError('User not found');
+    }
+
+    const isMatch = await bcrypt.compare(current_password, user.password);
+
+    if (!isMatch) {
+        throw new ValidationError('Current password is incorrect');
+    }
+
+    if (current_password === new_password) {
+        throw new ConflictError(
+            'New password must be different'
+        );
+    }
+
+    const hashedPassword = await bcrypt.hash(new_password, 10);
+
+    await prisma.$transaction(async (tx) => {
+        await authRepository.changePassword(tx, {
+            id,
+            password: hashedPassword,
+        });
+
+        await refreshTokenRepository.deleteByUserId(tx, id);
+    });
 }

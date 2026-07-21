@@ -16,6 +16,18 @@ export const findById = (id) => {
     });
 };
 
+export const findByIdWithPassword = (id) => {
+    return prisma.user.findUnique({
+        where: {
+            id,
+        },
+        select: {
+            id: true,
+            password: true,
+        }
+    });
+}
+
 export const findByEmail = (email) => {
     return prisma.user.findUnique({
         where: {
@@ -31,5 +43,12 @@ export const create = async ({ name, email, password }) => {
             email,
             password
         },
+    });
+};
+
+export const changePassword = (db, { id, password }) => {
+    return db.user.update({
+        where: { id },
+        data: { password },
     });
 };
