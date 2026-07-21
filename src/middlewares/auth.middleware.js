@@ -1,5 +1,5 @@
 import UnauthorizedError from "../errors/UnauthorizedError.js";
-import { verifyToken } from "../utils/jwt.js";
+import { verifyAccessToken } from "../utils/jwt.js";
 
 export const auth = (req, res, next) => {
     try {
@@ -15,7 +15,7 @@ export const auth = (req, res, next) => {
             throw new UnauthorizedError("Invalid token");
         }
 
-        req.user = verifyToken(token);
+        req.user = verifyAccessToken(token);
 
         next();
     } catch (err) {

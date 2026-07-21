@@ -35,3 +35,21 @@ export const me = asyncHandler(async (req, res) => {
 
     res.json(user);
 });
+
+export const refresh = asyncHandler(async (req, res) => {
+    const { refresh_token } = req.validated.body;
+
+    const token = await authService.refresh(refresh_token);
+
+    res.json(token);
+});
+
+export const logout = asyncHandler(async (req, res) => {
+    const { refresh_token } = req.validated.body;
+
+    await authService.logout(refresh_token);
+
+    res.json({
+        "message": "logout successfully"
+    });
+});

@@ -20,8 +20,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/products', productRoutes);
-app.use('/categories', categoryRoutes)
-app.use('/auth', authRoutes)
+app.use('/categories', categoryRoutes);
+app.use('/auth', authRoutes);
 app.use(errorHandler);
 
 
