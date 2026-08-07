@@ -1,24 +1,14 @@
-import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcrypt';
-
-const prisma = new PrismaClient();
+import seedCategory from "./seeds/category.seed.js";
+import seedUser from "./seeds/user.seed.js";
 
 async function main() {
-    const password = await bcrypt.hash('admin123', 10);
-
-    await prisma.user.upsert({
-        where: {
-            email: 'admin@mail.com',
-        },
-        update: {},
-        create: {
-            name: 'Administrator',
-            email: 'admin@mail.com',
-            password,
-            role: 'ADMIN',
-        },
-    });
+  await seedCategory();
+  await seedUser();
 }
 
 main()
-    .finally(() => prisma.$disconnect());
+  .then(() => {
+    console.log("🌱 Semua seeder berhasil dijalankan");
+  })
+  .catch(console.error)
+  .finally(() => process.exit());
