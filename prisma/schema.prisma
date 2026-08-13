@@ -13,8 +13,8 @@ model Category {
 
   products Product[]
 
-  created_at DateTime @default(now()) @map("created_at")
-  updated_at DateTime @updatedAt @map("updated_at")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   @@map("categories")
 }
@@ -28,8 +28,10 @@ model Product {
   category_id String?   @map("category_id")
   category    Category? @relation(fields: [category_id], references: [id])
 
-  created_at DateTime @default(now()) @map("created_at")
-  updated_at DateTime @updatedAt @map("updated_at")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  cartItems CartItem[]
 
   @@map("products")
 }
@@ -48,7 +50,9 @@ model User {
 
   created_at    DateTime       @default(now())
   updated_at    DateTime       @updatedAt
+  
   refreshTokens RefreshToken[]
+  cart Cart?
 
   @@map("users")
 }
@@ -64,4 +68,33 @@ model RefreshToken {
   user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("refresh_tokens")
+}
+
+model Cart {
+  id          String    @id @default(uuid())
+  user_id     String    @unique
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id          String   @id @default(uuid())
+  cart_id     String
+  product_id  String 
+  quantity    Int
+
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+
+  cart  Cart  @relation(fields: [cart_id], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@unique([cart_id, product_id])
+  @@map("cart_items")
 }
