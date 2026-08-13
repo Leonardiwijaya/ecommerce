@@ -3,6 +3,7 @@ import categoryRoutes from './routes/category.routes.js';
 import productRoutes from './routes/product.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import cartRoutes from './routes/cart.routes.js';
+import orderRoutes from './routes/order.routes.js';
 import { logger } from './middlewares/logger.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import prisma from './config/prisma.js';
@@ -20,10 +21,11 @@ app.get('/', (req, res) => {
     res.send('E-Commerce API');
 });
 
-app.use('/products', productRoutes);
-app.use('/categories', categoryRoutes);
-app.use('/cart', cartRoutes);
 app.use('/auth', authRoutes);
+app.use('/cart', cartRoutes);
+app.use('/categories', categoryRoutes);
+app.use('/orders', orderRoutes);
+app.use('/products', productRoutes);
 app.use(errorHandler);
 
 

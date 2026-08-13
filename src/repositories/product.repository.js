@@ -109,3 +109,31 @@ export const remove = (id) => {
     });
 };
 
+export const decreaseStock = (tx, id, quantity) => {
+    return tx.product.updateMany({
+        where: {
+            id,
+            stock: {
+                gte: quantity,
+            },
+        },
+        data: {
+            stock: {
+                decrement: quantity,
+            },
+        },
+    });
+};
+
+export const increaseStock = (tx, id, quantity) => {
+    return tx.product.update({
+        where: {
+            id,
+        },
+        data: {
+            stock: {
+                increment: quantity,
+            },
+        },
+    });
+};
