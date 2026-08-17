@@ -34,3 +34,20 @@ export const cancelOrder = asyncHandler(async (req, res) => {
 
     res.json(order);
 });
+
+export const processOrder = asyncHandler(async (req, res) => {
+    const { id } = req.validated.params;
+
+    const order = await orderService.processOrder(id);
+
+    res.json(order);
+});
+
+export const completeOrder = asyncHandler(async (req, res) => {
+    const { id } = req.validated.params;
+
+    const order = await orderService.completeOrder(id);
+
+    res.json(order);
+});
+

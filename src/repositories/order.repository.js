@@ -84,3 +84,25 @@ export const updateOrderStatus = (tx, id, status) => {
         },
     });
 };
+
+export const markAsPaid = (tx, id) => {
+    return tx.order.update({
+        where: {
+            id,
+        },
+        data: {
+            status: "PAID",
+        },
+    });
+};
+
+export const updateStatus = (id, status) => {
+    return prisma.order.update({
+        where: {
+            id,
+        },
+        data: {
+            status,
+        },
+    });
+};

@@ -4,6 +4,7 @@ import productRoutes from './routes/product.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import cartRoutes from './routes/cart.routes.js';
 import orderRoutes from './routes/order.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
 import { logger } from './middlewares/logger.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import prisma from './config/prisma.js';
@@ -25,6 +26,7 @@ app.use('/auth', authRoutes);
 app.use('/cart', cartRoutes);
 app.use('/categories', categoryRoutes);
 app.use('/orders', orderRoutes);
+app.use('/payment', paymentRoutes);
 app.use('/products', productRoutes);
 app.use(errorHandler);
 

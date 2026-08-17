@@ -1,4 +1,5 @@
 import prisma from "../config/prisma.js";
+import ConflictError from '../errors/ConflictError.js';
 import NotFoundError from "../errors/NotFoundError.js";
 import ValidationError from "../errors/ValidationError.js";
 import * as cartRepository from "../repositories/cart.repository.js";
@@ -106,4 +107,42 @@ export const cancelOrder = async (user_id, order_id) => {
             "CANCELLED"
         );
     });
+};
+
+export const processOrder = async (order_id) => {
+    const order = await orderRepository.findOrderById(order_id);
+
+    if (!order) {
+        throw new NotFoundError('Order not found');
+    }
+
+    if (order.status !== 'PAID') {
+        throw new ConflictError(
+            'Only paid orders can be processed'
+        );
+    }
+
+    return orderRepository.updateStatus(
+        order.id,
+        'PROCESSING'
+    );
+};
+
+export const completeOrder = async (order_id) => {
+    const order = await orderRepository.findOrderById(order_id);
+
+    if (!order) {
+        throw new NotFoundError('Order not found');
+    }
+
+    if (order.status !== 'PROCESSING') {
+        throw new ConflictError(
+            'Only processing orders can be completed'
+        );
+    }
+
+    return orderRepository.updateStatus(
+        order.id,
+        'COMPLETED'
+    );
 };
