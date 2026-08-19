@@ -36,11 +36,13 @@ export const findOrderById = (id, user_id) => {
     });
 };
 
-export const findOrdersByUserId = (user_id) => {
+export const findOrdersByUserId = (user_id, skip, take) => {
     return prisma.order.findMany({
         where: {
             user_id,
         },
+        skip,
+        take,
         include: {
             items: {
                 select: {
@@ -103,6 +105,14 @@ export const updateStatus = (id, status) => {
         },
         data: {
             status,
+        },
+    });
+};
+
+export const countOrdersByUserId = (user_id) => {
+    return prisma.order.count({
+        where: {
+            user_id,
         },
     });
 };

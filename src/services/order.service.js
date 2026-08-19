@@ -2,6 +2,7 @@ import prisma from "../config/prisma.js";
 import ConflictError from '../errors/ConflictError.js';
 import NotFoundError from "../errors/NotFoundError.js";
 import ValidationError from "../errors/ValidationError.js";
+import { getPagination, getPaginationMeta } from '../utils/pagination.js';
 import * as cartRepository from "../repositories/cart.repository.js";
 import * as productRepository from "../repositories/product.repository.js";
 import * as orderRepository from "../repositories/order.repository.js";
@@ -62,8 +63,26 @@ export const checkout = async (user_id) => {
     });
 };
 
-export const getOrders = async (user_id) => {
-    return orderRepository.findOrdersByUserId(user_id);
+export const getOrders = async (user_id, page, limit) => {
+    const { skip, take } = getPagination(page, limit);
+
+    const [orders, total] = await Promise.all([
+        orderRepository.findOrdersByUserId(
+            user_id,
+            skip,
+            take
+        ),
+        orderRepository.countOrdersByUserId(user_id),
+    ]);
+
+    return {
+        data: orders,
+        meta: getPaginationMeta(
+            page,
+            limit,
+            total
+        ),
+    };
 };
 
 export const getOrderById = async (user_id, order_id) => {
@@ -146,3 +165,4 @@ export const completeOrder = async (order_id) => {
         'COMPLETED'
     );
 };
+

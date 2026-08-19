@@ -8,11 +8,16 @@ export const checkout = asyncHandler(async (req, res) => {
 });
 
 export const getOrders = asyncHandler(async (req, res) => {
-    const orders = await orderService.getOrders(req.user.id);
+    const { page, limit } = req.validated.query;
+
+    const orders = await orderService.getOrders(
+        req.user.id,
+        page,
+        limit
+    );
 
     res.json(orders);
 });
-
 export const getOrderById = asyncHandler(async (req, res) => {
     const { id } = req.validated.params;
 
