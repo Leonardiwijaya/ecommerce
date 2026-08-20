@@ -12,11 +12,12 @@ import {
 } from '../validators/payment.validator.js';
 import validate from '../middlewares/validate.middleware.js';
 import { auth } from '../middlewares/auth.middleware.js';
+import { verifyWebhookSignature } from '../middlewares/webhook.middleware.js';
 
 const router = express.Router();
 
 router.post('', auth, validate(createPaymentSchema, "body"), createPayment);
 router.post("/:id/pay", auth, validate(paymentParamSchema, "params"), pay);
-router.post('/webhook', validate(paymentWebhookSchema), webhook);
+router.post('/webhook', verifyWebhookSignature, validate(paymentWebhookSchema), webhook);
 
 export default router;

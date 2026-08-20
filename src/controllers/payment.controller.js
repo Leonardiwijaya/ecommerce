@@ -33,6 +33,6 @@ export const webhook = asyncHandler(async (req, res) => {
     );
 
     res.json({
-        message: 'Webhook processed successfully',
+        message: 'Webhook processed successfully'
     });
 });
