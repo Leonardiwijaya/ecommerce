@@ -9,6 +9,7 @@ import jwt from 'jsonwebtoken';
 import { randomUUID } from 'crypto';
 import ValidationError from '../errors/ValidationError.js';
 import prisma from "../config/prisma.js";
+import { transaction } from '../utils/transaction.js';
 
 export const login = async ({email, password}) => {
     const user = await authRepository.findByEmail(email);
@@ -41,12 +42,14 @@ export const login = async ({email, password}) => {
 
     const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
 
-    await refreshTokenRepository.create(
-        hashedRefreshToken,
-        user.id,
-        jti,
-        new Date(payload.exp * 1000)
-    );
+    await transaction(async (tx) => {
+        await refreshTokenRepository.create(tx,{
+            token: hashedRefreshToken,
+            user_id: user.id,
+            jti: jti,
+            expires_at: new Date(payload.exp * 1000)
+        });
+    })
 
     return {
         access_token: accessToken,
@@ -120,14 +123,21 @@ export const refresh = async (token) => {
 
     const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
 
-    await refreshTokenRepository.deleteById(storedRefreshToken.id);
+    await transaction(async (tx) => {
+        await refreshTokenRepository.deleteById(
+            tx,
+            storedRefreshToken.id
+        );
 
-    await refreshTokenRepository.create(
-        hashedRefreshToken,
-        user.id,
-        jti,
-        new Date(decodedRefreshToken.exp * 1000),
-    );
+        await refreshTokenRepository.create(tx, {
+            token: hashedRefreshToken,
+            user_id: user.id,
+            jti,
+            expires_at: new Date(
+                decodedRefreshToken.exp * 1000
+            ),
+        });
+    });
 
     return {
         access_token: accessToken,
