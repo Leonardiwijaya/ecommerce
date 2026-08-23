@@ -1,8 +1,8 @@
-import prisma from "../config/prisma.js";
 import NotFoundError from "../errors/NotFoundError.js";
 import ConflictError from "../errors/ConflictError.js";
 import * as paymentRepository from "../repositories/payment.repository.js";
 import * as orderRepository from "../repositories/order.repository.js";
+import { transaction } from "../utils/transaction.js";
 
 export const createPayment = async (
     user_id,
@@ -70,7 +70,7 @@ export const pay = async (user_id, payment_id) => {
         );
     }
 
-    return prisma.$transaction(async (tx) => {
+    return transaction(async (tx) => {
         const paidPayment = await paymentRepository.markAsPaid(
             tx,
             payment.id
@@ -99,7 +99,7 @@ export const handleWebhook = async (payment_id, status) => {
         );
     }
 
-    return prisma.$transaction(async (tx) => {
+    return transaction(async (tx) => {
         if (status === 'PAID') {
             await tx.payment.update({
                 where: {

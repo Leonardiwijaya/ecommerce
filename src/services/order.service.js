@@ -1,4 +1,3 @@
-import prisma from "../config/prisma.js";
 import ConflictError from '../errors/ConflictError.js';
 import NotFoundError from "../errors/NotFoundError.js";
 import ValidationError from "../errors/ValidationError.js";
@@ -6,6 +5,7 @@ import { getPagination, getPaginationMeta } from '../utils/pagination.js';
 import * as cartRepository from "../repositories/cart.repository.js";
 import * as productRepository from "../repositories/product.repository.js";
 import * as orderRepository from "../repositories/order.repository.js";
+import { transaction } from "../utils/transaction.js";
 
 export const checkout = async (user_id) => {
     const cart = await cartRepository.findCartWithItems(user_id);
@@ -22,7 +22,8 @@ export const checkout = async (user_id) => {
         return sum + item.product.price * item.quantity;
     }, 0);
 
-    return prisma.$transaction(async (tx) => {
+
+    return transaction(async (tx) => {
         const order = await tx.order.create({
             data: {
                 user_id,
@@ -111,7 +112,7 @@ export const cancelOrder = async (user_id, order_id) => {
         );
     }
 
-    return prisma.$transaction(async (tx) => {
+    return transaction(async (tx) => {
         for (const item of order.items) {
             await productRepository.increaseStock(
                 tx,

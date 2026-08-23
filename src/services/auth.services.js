@@ -8,7 +8,6 @@ import * as refreshTokenRepository from '../repositories/refresh-token.repositor
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'crypto';
 import ValidationError from '../errors/ValidationError.js';
-import prisma from "../config/prisma.js";
 import { transaction } from '../utils/transaction.js';
 
 export const login = async ({email, password}) => {
@@ -185,7 +184,7 @@ export const changePassword = async(id, current_password, new_password) => {
 
     const hashedPassword = await bcrypt.hash(new_password, 10);
 
-    await prisma.$transaction(async (tx) => {
+    await transaction(async (tx) => {
         await authRepository.changePassword(tx, {
             id,
             password: hashedPassword,
