@@ -8,12 +8,21 @@ import paymentRoutes from './routes/payment.routes.js';
 import { logger } from './middlewares/logger.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import prisma from './config/prisma.js';
+import cors from 'cors';
+import helmet from 'helmet';
 
 const products = await prisma.product.findMany();
 
 console.log(products); 
 
 const app = express();
+
+app.use(helmet());
+
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+}));
 
 app.use(express.json());
 app.use(logger);
