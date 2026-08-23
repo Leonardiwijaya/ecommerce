@@ -160,7 +160,7 @@ export const logout = async(token) => {
         throw new UnauthorizedError('Invalid refresh token');
     }
 
-    refreshTokenRepository.deleteById(storedRefreshToken.id);
+    await refreshTokenRepository.deleteById(storedRefreshToken.id);
 }
 
 export const changePassword = async(id, current_password, new_password) => {
