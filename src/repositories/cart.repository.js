@@ -27,12 +27,15 @@ export const findCartItem = (cart_id, product_id) => {
     });
 };
 
-export const findCartItemById = (id) => {
-    return prisma.cartItem.findUnique({
+export const findCartItemById = (id, user_id) => {
+    return prisma.cartItem.findFirst({
         where: {
-            id
+            id,
+            cart: {
+                user_id
+            }
         }
-    })
+    });
 };
 
 export const createCartItem = (data) => {

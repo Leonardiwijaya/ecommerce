@@ -58,7 +58,7 @@ export const updateItem = async (user_id, cart_item_id, quantity) => {
         throw new NotFoundError("Cart not found");
     }
 
-    const cartItem = await cartRepository.findCartItemById(cart_item_id);
+    const cartItem = await cartRepository.findCartItemById(cart_item_id, user_id);
 
     if (!cartItem) {
         throw new NotFoundError("Cart item not found");
@@ -95,7 +95,7 @@ export const removeItem = async (user_id, cart_item_id) => {
         throw new NotFoundError("Cart not found");
     }
 
-    const cartItem = await cartRepository.findCartItemById(cart_item_id);
+    const cartItem = await cartRepository.findCartItemById(cart_item_id, user_id);
 
     if (!cartItem) {
         throw new NotFoundError("Cart item not found");
