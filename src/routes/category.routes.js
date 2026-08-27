@@ -13,13 +13,15 @@ import {
     updateCategorychema,
     categoryParamSchema,
 } from '../validators/category.validator.js'
+import { auth } from '../middlewares/auth.middleware.js';
+import authorize from '../middlewares/authorization.middleware.js';
 
 const router = express.Router();
 
 router.get('/', validate(categoryQuerySchema, 'query'), getCategories);
 router.get('/:id', validate(categoryParamSchema, 'params'), getCategoryById);
-router.post('/', validate(createCategorySchema, 'body'), createCategory);
-router.put('/:id', validate(categoryParamSchema, 'params'), validate(updateCategorychema, 'body'), updateCategory);
-router.delete('/:id', validate(categoryParamSchema, 'params'), deleteCategory);
+router.post('/', auth, authorize('ADMIN'), validate(createCategorySchema, 'body'), createCategory);
+router.put('/:id', auth, authorize('ADMIN'), validate(categoryParamSchema, 'params'), validate(updateCategorychema, 'body'), updateCategory);
+router.delete('/:id', auth, authorize('ADMIN'), validate(categoryParamSchema, 'params'), deleteCategory);
 
 export default router;
