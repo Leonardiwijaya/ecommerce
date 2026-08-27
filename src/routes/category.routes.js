@@ -1,5 +1,4 @@
 import express from 'express';
-
 import {
     getCategories,
     getCategoryById,
@@ -7,20 +6,20 @@ import {
     updateCategory,
     deleteCategory,
 } from '../controllers/category.controller.js';
-
-// import { validateCreateCategory } from '../middlewares/validateCreateCategory.middleware.js';
-// import { validateUpdateCategory } from '../middlewares/validateUpdateCategory.middleware.js';
+import validate from '../middlewares/validate.middleware.js';
+import {
+    categoryQuerySchema,
+    createCategorySchema,
+    updateCategorychema,
+    categoryParamSchema,
+} from '../validators/category.validator.js'
 
 const router = express.Router();
 
-router.get('/', getCategories);
-
-router.get('/:id', getCategoryById);
-
-router.post('/', createCategory);
-
-router.put('/:id', updateCategory);
-
-router.delete('/:id', deleteCategory);
+router.get('/', validate(categoryQuerySchema, 'query'), getCategories);
+router.get('/:id', validate(categoryParamSchema, 'params'), getCategoryById);
+router.post('/', validate(createCategorySchema, 'body'), createCategory);
+router.put('/:id', validate(categoryParamSchema, 'params'), validate(updateCategorychema, 'body'), updateCategory);
+router.delete('/:id', validate(categoryParamSchema, 'params'), deleteCategory);
 
 export default router;

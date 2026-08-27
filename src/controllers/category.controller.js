@@ -1,80 +1,43 @@
 import * as categoryService from '../services/category.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
 
-export const getCategories = async (req, res, next) => {
-    try {
-        const categories = await categoryService.findAll();
+export const getCategories = asyncHandler(async (req, res) => {
+    const { page, limit } = req.validated.query;
+    
+    const categories = await categoryService.findAll(page, limit);
 
-        res.json(categories);
-    } catch (err) {
-        next(err);
-    }
-};
+    res.json(categories);
+});
 
-export const getCategoryById = async (req, res, next) => {
+export const getCategoryById = asyncHandler(async (req, res) => {
+    const id = req.params.id;
 
-    try {
-        const id = req.params.id;
+    const category = await categoryService.findById(id);
 
-        const category = await categoryService.findById(id);
+    res.json(category);
+});
 
-        if (!category) {
-            return res.status(404).json({
-                message: 'category not found'
-            });
-        }
+export const createCategory = asyncHandler(async (req, res) => {
+    const { name } = req.body;
 
-        res.json(category);
-
-    } catch (err) {
-        next(err)
-    }
-};
-
-export const createCategory = async (req, res) => {
-
-    const { name, price, stock } = req.body;
-
-    const category = await categoryService.create({name, price, stock})
+    const category = await categoryService.create({name})
 
     res.status(201).json(category);
-};
+});
 
-export const updateCategory = async (req, res, next) => {
-    try {
+export const updateCategory = asyncHandler(async (req, res) => {
+    const { id } = req.params;
 
-        const { id } = req.params;
+    const category = await categoryService.update(id, req.body);
 
-        const category = await categoryService.update(id, req.body);
+    res.json(category);
+});
 
-        if (!category) {
-            return res.status(404).json({
-                message: 'category not found'
-            });
-        }
+export const deleteCategory = asyncHandler(async (req, res) => {
+    const { id } = req.params;
 
-        res.json(category);
+    await categoryService.remove(id);
 
-    } catch (err) {
-        next(err);
-    }
-};
 
-export const deleteCategory = async (req, res, next) => {
-    try {
-
-        const { id } = req.params;
-
-        const deleted = await categoryService.remove(id);
-
-        if (!deleted) {
-            return res.status(404).json({
-                message: 'category not found'
-            });
-        }
-
-        res.sendStatus(204);
-
-    } catch (err) {
-        next(err);
-    }
-};
+    res.sendStatus(204);
+});

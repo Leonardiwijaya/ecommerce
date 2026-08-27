@@ -1,7 +1,11 @@
 import prisma from "../config/prisma.js";
 
-export const findAll = () => {
-    return prisma.category.findMany();
+export const findAll = (skip, take) => {
+return prisma.category.findMany(
+    {
+        skip: skip, 
+        take: take
+    });
 };
 
 export const findById = (id) => {
@@ -35,3 +39,6 @@ export const remove = (id) => {
     });
 };
 
+export const countCategories = () => {
+    return prisma.category.count();
+};
