@@ -1,0 +1,145 @@
+paths:
+  /cart:
+    get:
+      summary: Get user cart
+      tags: 
+        - Cart
+
+      security:
+        - bearerAuth: []
+
+      responses:
+
+        '200':
+          description: 
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+  /cart/items:
+    post:
+      summary: Add cart item
+      tags: 
+       - Cart
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItemRequest'
+
+      responses:
+
+        '200':
+          description: Add cart item successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+  /cart/items/{id}:
+    patch:
+      summary: Update cart item
+      tags: 
+        - Cart
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemRequest'
+
+      responses:
+
+        '200':
+          description: Update cart item successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+    delete:
+      summary: Delete cart item
+      tags: 
+        - Cart
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '204':
+          description: Cart item deleted successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+
+components:
+
+  schemas:
+    AddCartItemRequest:
+      type: object
+      required:
+        - quantity
+        - product_id  
+      
+      properties:
+
+        quantity:
+          type: integer
+          minimum: 1
+          example: 10
+
+        product_id:
+          type: string
+          format: uuid
+          example: ef285f1d-8d1e-4f15-b143-c07a35a6eee9
+
+    UpdateCartItemRequest:
+      type: object
+      required:
+        - quantity
+
+      properties:
+
+        quantity:
+          type: integer
+          minimum: 1
+          example: 10

@@ -10,6 +10,8 @@ import { errorHandler } from './middlewares/error.middleware.js';
 import prisma from './config/prisma.js';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger.js';
 
 const products = await prisma.product.findMany();
 
@@ -31,11 +33,17 @@ app.get('/', (req, res) => {
     res.send('E-Commerce API');
 });
 
+app.use(
+    '/api-docs',
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+);
+
 app.use('/auth', authRoutes);
 app.use('/cart', cartRoutes);
 app.use('/categories', categoryRoutes);
 app.use('/orders', orderRoutes);
-app.use('/payment', paymentRoutes);
+app.use('/payments', paymentRoutes);
 app.use('/products', productRoutes);
 app.use(errorHandler);
 

@@ -1,0 +1,152 @@
+paths:
+
+  /payments:
+    post:
+      summary: Create payment
+      tags:
+        - Payment
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+
+      responses:
+
+        '201':
+          description: Payment created successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '404':
+          description: Order not found
+
+        '409':
+          description: Payment already exists or order cannot be paid
+
+
+  /payments/{id}/pay:
+    post:
+      summary: Pay for an order
+      tags:
+        - Payment
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Payment ID
+
+      responses:
+
+        '200':
+          description: Payment processed successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '404':
+          description: Payment not found
+
+        '409':
+          description: Payment cannot be processed
+
+
+  /payments/webhook:
+    post:
+      summary: Payment webhook
+      tags:
+        - Payment
+
+      parameters:
+
+        - in: header
+          name: x-signature
+          required: true
+          schema:
+            type: string
+          description: HMAC signature used to verify the webhook request
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentWebhookRequest'
+
+      responses:
+
+        '200':
+          description: Webhook processed successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Invalid webhook signature
+
+
+components:
+
+  schemas:
+
+    CreatePaymentRequest:
+      type: object
+      required:
+        - order_id
+        - method
+
+      properties:
+
+        order_id:
+          type: string
+          format: uuid
+          example: 2e3ee99a-7bb2-4f9b-b330-da86b70984c1
+
+        method:
+          type: string
+          enum:
+            - BANK_TRANSFER
+            - E_WALLET
+            - CREDIT_CARD
+          example: BANK_TRANSFER
+
+
+    PaymentWebhookRequest:
+      type: object
+      required:
+        - payment_id
+        - status
+
+      properties:
+
+        payment_id:
+          type: string
+          format: uuid
+          example: 2e3ee99a-7bb2-4f9b-b330-da86b70984c1
+
+        status:
+          type: string
+          enum:
+            - PAID
+            - FAILED
+          example: PAID

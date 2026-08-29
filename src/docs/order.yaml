@@ -1,0 +1,207 @@
+paths:
+
+  /orders/checkout:
+    post:
+      summary: Checkout cart
+      tags:
+        - Order
+
+      security:
+        - bearerAuth: []
+
+      responses:
+
+        '201':
+          description: Order created successfully
+
+        '400':
+          description: Cart is empty or insufficient stock
+
+        '401':
+          description: Authorization required
+
+        '404':
+          description: Cart not found
+
+
+  /orders:
+    get:
+      summary: Get user orders
+      tags:
+        - Order
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Number of orders per page
+
+      responses:
+
+        '200':
+          description: Orders retrieved successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+
+  /orders/{id}:
+    get:
+      summary: Get order by ID
+      tags:
+        - Order
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '200':
+          description: Order retrieved successfully
+
+        '400':
+          description: Invalid order ID
+
+        '401':
+          description: Authorization required
+
+        '404':
+          description: Order not found
+
+
+  /orders/{id}/cancel:
+    patch:
+      summary: Cancel order
+      tags:
+        - Order
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '200':
+          description: Order cancelled successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '404':
+          description: Order not found
+
+
+  /orders/{id}/process:
+    patch:
+      summary: Process order
+      tags:
+        - Order
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '200':
+          description: Order processed successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+        '404':
+          description: Order not found
+
+        '409':
+          description: Only paid orders can be processed
+
+
+  /orders/{id}/complete:
+    patch:
+      summary: Complete order
+      tags:
+        - Order
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '200':
+          description: Order completed successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+        '404':
+          description: Order not found
+
+        '409':
+          description: Only processing orders can be completed

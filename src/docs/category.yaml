@@ -1,0 +1,195 @@
+paths:
+
+  /categories:
+    get:
+      summary: Get all categories
+      tags:
+        - Category
+
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Number of categories per page
+
+      responses:
+
+        '200':
+          description: Categories retrieved successfully
+
+        '400':
+          description: Validation failed
+
+
+    post:
+      summary: Create a new category
+      tags:
+        - Category
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+
+      responses:
+
+        '201':
+          description: Category created successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+
+  /categories/{id}:
+
+    get:
+      summary: Get category by ID
+      tags:
+        - Category
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '200':
+          description: Category retrieved successfully
+
+        '400':
+          description: Invalid category ID
+
+        '404':
+          description: Category not found
+
+
+    put:
+      summary: Update category
+      tags:
+        - Category
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryRequest'
+
+      responses:
+
+        '200':
+          description: Category updated successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+        '404':
+          description: Category not found
+
+
+    delete:
+      summary: Delete category
+      tags:
+        - Category
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '204':
+          description: Category deleted successfully
+
+        '400':
+          description: Invalid category ID
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+        '404':
+          description: Category not found
+
+
+
+components:
+
+  schemas:
+
+    CreateCategoryRequest:
+      type: object
+      required:
+        - name
+
+      properties:
+
+        name:
+          type: string
+          minLength: 1
+          example: Elektronik
+
+    UpdateCategoryRequest:
+      type: object
+
+      properties:
+
+        name:
+          type: string
+          minLength: 1
+          example: Olahraga

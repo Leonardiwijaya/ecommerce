@@ -1,0 +1,278 @@
+paths:
+
+  /products:
+    get:
+      summary: Get all products
+      tags:
+        - Product
+
+      parameters:
+
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Number of products per page
+
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search products by name
+
+        - in: query
+          name: category_id
+          schema:
+            type: string
+            format: uuid
+          description: Filter products by category
+
+        - in: query
+          name: min_price
+          schema:
+            type: number
+            minimum: 0
+          description: Minimum product price
+
+        - in: query
+          name: max_price
+          schema:
+            type: number
+            minimum: 0
+          description: Maximum product price
+
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - name
+              - price
+              - stock
+              - created_at
+            default: created_at
+          description: Field used for sorting
+
+        - in: query
+          name: order
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+          description: Sort direction
+
+      responses:
+
+        '200':
+          description: Products retrieved successfully
+
+        '400':
+          description: Validation failed
+
+
+    post:
+      summary: Create a new product
+      tags:
+        - Product
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+
+      responses:
+
+        '201':
+          description: Product created successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+
+  /products/{id}:
+
+    get:
+      summary: Get product by ID
+      tags:
+        - Product
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '200':
+          description: Product retrieved successfully
+
+        '400':
+          description: Invalid product ID
+
+        '404':
+          description: Product not found
+
+
+    put:
+      summary: Update product
+      tags:
+        - Product
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+
+      responses:
+
+        '200':
+          description: Product updated successfully
+
+        '400':
+          description: Validation failed
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+        '404':
+          description: Product not found
+
+
+    delete:
+      summary: Delete product
+      tags:
+        - Product
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+
+        '204':
+          description: Product deleted successfully
+
+        '400':
+          description: Invalid product ID
+
+        '401':
+          description: Authorization required
+
+        '403':
+          description: Admin access required
+
+        '404':
+          description: Product not found
+
+
+components:
+
+  schemas:
+
+    CreateProductRequest:
+      type: object
+      required:
+        - name
+        - price
+        - stock
+        - category_id
+
+      properties:
+
+        name:
+          type: string
+          minLength: 1
+          example: Mechanical Keyboard
+
+        price:
+          type: number
+          exclusiveMinimum: 0
+          example: 750000
+
+        stock:
+          type: integer
+          minimum: 0
+          example: 10
+
+        category_id:
+          type: string
+          format: uuid
+          example: ef285f1d-8d1e-4f15-b143-c07a35a6eee9
+
+
+    UpdateProductRequest:
+      type: object
+
+      properties:
+
+        name:
+          type: string
+          minLength: 1
+          example: Mechanical Keyboard RGB
+
+        price:
+          type: number
+          exclusiveMinimum: 0
+          example: 850000
+
+        stock:
+          type: integer
+          minimum: 0
+          example: 15
+
+        category_id:
+          type: string
+          format: uuid
+          example: ef285f1d-8d1e-4f15-b143-c07a35a6eee9
