@@ -1,5 +1,4 @@
 import express from 'express';
-
 import {
     cancelOrder,
     checkout,
@@ -8,7 +7,6 @@ import {
     processOrder,
     completeOrder
 } from '../controllers/order.controller.js';
-
 import { orderParamSchema, orderQuerySchema } from '../validators/order.validator.js';
 import validate from '../middlewares/validate.middleware.js';
 import { admin } from '../middlewares/admin.middleware.js';
